@@ -17,7 +17,13 @@ export const Logo = () => (
   </svg>
 )
 
-export function Shell({ unread, onReset, children }: { unread: number; onReset: () => void; children: ReactNode }) {
+export function Shell({ unread, failing, onFailing, onReset, children }: {
+  unread: number
+  failing: boolean
+  onFailing: (on: boolean) => void
+  onReset: () => void
+  children: ReactNode
+}) {
   return (
     <div className="shell">
       <nav className="sidebar" aria-label="Main">
@@ -52,6 +58,7 @@ export function Shell({ unread, onReset, children }: { unread: number; onReset: 
       <main>{children}</main>
       <aside className="prototype">
         <span><i /> Prototype with made-up data</span>
+        <label><input type="checkbox" checked={failing} onChange={(e) => onFailing(e.target.checked)} /> Simulate errors</label>
         <button onClick={onReset}>Reset demo</button>
       </aside>
     </div>

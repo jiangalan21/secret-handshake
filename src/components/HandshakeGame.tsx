@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { sendAnswer } from '../api'
 import { questions } from '../data/handshake'
 import { MAX_CHARS, nameFor } from '../lib/judge'
 import { receiveAnswer } from '../server'
@@ -68,33 +69,48 @@ function Ask({ id, app, deadline, dispatch }: { id: string; app: Application; de
   const question = questions[index]!
   const [text, setText] = useState('')
   const [note, setNote] = useState('')
+  const [status, setStatus] = useState<'ready' | 'checking' | 'failed'>('ready')
+  const [pending, setPending] = useState<{ text: string; sentAt: number } | null>(null)
   const [left, setLeft] = useState(() => Math.max(0, deadline - Date.now()))
   const input = useRef<HTMLInputElement>(null)
 
+  // The clock stops while an answer is on its way.
   useEffect(() => {
+    if (status !== 'ready') return
     input.current?.focus()
     const tick = () => {
       const remaining = Math.max(0, deadline - Date.now())
       setLeft(remaining)
-      if (remaining === 0) dispatch({ type: 'answer', id, request: { index, text: '' }, now: Date.now() })
+      if (remaining === 0) dispatch({ type: 'answer', id, request: { index, text: '' }, sentAt: Date.now(), now: Date.now() })
     }
     tick()
     const timer = setInterval(tick, 200)
     return () => clearInterval(timer)
-  }, [deadline, dispatch, id, index])
+  }, [deadline, dispatch, id, index, status])
 
   function submit() {
-    const request = { index, text }
-    const now = Date.now()
-    const response = receiveAnswer(app, request, now)
-    if (response.kind !== 'retry') {
-      dispatch({ type: 'answer', id, request, now })
+    if (status === 'ready') void send({ text, sentAt: Date.now() })
+  }
+
+  async function send(answer: { text: string; sentAt: number }) {
+    setNote('')
+    setPending(answer)
+    setStatus('checking')
+    try {
+      await sendAnswer(index)
+    } catch {
+      setStatus('failed')
       return
     }
+    const request = { index, text: answer.text }
+    dispatch({ type: 'answer', id, request, sentAt: answer.sentAt, now: Date.now() })
+    const response = receiveAnswer(app, request, answer.sentAt)
+    if (response.kind !== 'retry') return
+    setStatus('ready')
     if (response.why === 'empty') setNote('Type an answer first.')
+    if (response.why === 'not-allowed') setNote('Use only letters, numbers and simple punctuation.')
     if (response.why === 'too-long') setNote('Keep it to one to three words.')
-    if (response.why === 'unknown') setNote(`"${text.trim()}" isn't an answer this prototype knows. Try another.`)
-    input.current?.focus()
+    if (response.why === 'unknown') setNote(`"${answer.text.trim()}" isn't an answer this prototype knows. Try another.`)
     input.current?.select()
   }
 
@@ -115,6 +131,7 @@ function Ask({ id, app, deadline, dispatch }: { id: string; app: Application; de
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) submit() }}
           enterKeyHint="done"
           aria-invalid={note !== ''}
+          readOnly={status !== 'ready'}
           maxLength={MAX_CHARS}
           aria-label="Your answer"
           placeholder="One to three words"
@@ -122,9 +139,16 @@ function Ask({ id, app, deadline, dispatch }: { id: string; app: Application; de
           autoCapitalize="none"
           spellCheck={false}
         />
-        <button className="dark" type="button" onClick={submit}>Enter</button>
+        <button className="dark" type="button" onClick={submit} disabled={status !== 'ready'}>{status === 'checking' ? 'Checking' : 'Enter'}</button>
       </div>
-      <p className="note" role="status">{note}</p>
+      {status === 'failed' && pending ? (
+        <div className="failed" role="alert">
+          <p><strong>Your answer didn't go through.</strong> It's saved and the clock is stopped.</p>
+          <button className="plain" autoFocus onClick={() => void send(pending)}>Send again</button>
+        </div>
+      ) : (
+        <p className="note" role="status">{note}</p>
+      )}
     </div>
   )
 }

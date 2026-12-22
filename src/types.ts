@@ -1,6 +1,9 @@
-export type RoleFamily = 'Software' | 'Data' | 'Design' | 'Product' | 'Other'
+export const ROLES = ['Software', 'Data', 'Design', 'Product'] as const
+export const PLACES = ['San Francisco', 'Los Angeles', 'San Diego', 'Denver', 'New York', 'Remote'] as const
 
-export type Place = 'San Francisco' | 'Los Angeles' | 'San Diego' | 'Denver' | 'New York' | 'Remote'
+export type RoleFamily = (typeof ROLES)[number] | 'Other'
+
+export type Place = (typeof PLACES)[number]
 
 export interface Job {
   title: string

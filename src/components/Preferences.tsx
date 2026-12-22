@@ -1,12 +1,9 @@
-import type { Place, Preferences as Prefs, RoleFamily } from '../types'
-
-const roles: RoleFamily[] = ['Software', 'Data', 'Design', 'Product']
-const places: Place[] = ['San Francisco', 'Los Angeles', 'San Diego', 'Denver', 'New York', 'Remote']
+import { PLACES, ROLES, type Preferences as Prefs } from '../types'
 
 const toggle = <T,>(items: T[], item: T) => (items.includes(item) ? items.filter((i) => i !== item) : [...items, item])
 
 export function Preferences({ prefs, onChange, onClose }: { prefs: Prefs; onChange: (p: Prefs) => void; onClose: () => void }) {
-  const chips = <T extends string>(all: T[], chosen: T[], set: (next: T[]) => void) => (
+  const chips = <T extends string>(all: readonly T[], chosen: T[], set: (next: T[]) => void) => (
     <div className="chips">
       {all.map((item) => (
         <button key={item} type="button" aria-pressed={chosen.includes(item)} onClick={() => set(toggle(chosen, item))}>
@@ -19,11 +16,11 @@ export function Preferences({ prefs, onChange, onClose }: { prefs: Prefs; onChan
     <section className="prefs" aria-label="Match preferences">
       <fieldset>
         <legend>Roles</legend>
-        {chips(roles, prefs.roles, (next) => onChange({ ...prefs, roles: next }))}
+        {chips<Prefs['roles'][number]>(ROLES, prefs.roles, (next) => onChange({ ...prefs, roles: next }))}
       </fieldset>
       <fieldset>
         <legend>Locations</legend>
-        {chips(places, prefs.places, (next) => onChange({ ...prefs, places: next }))}
+        {chips(PLACES, prefs.places, (next) => onChange({ ...prefs, places: next }))}
       </fieldset>
       <label className="pay">
         <span>Minimum pay <strong>${prefs.minPay}/hr</strong></span>

@@ -1,5 +1,5 @@
 import { questions } from './data/handshake'
-import { judge } from './lib/judge'
+import { judge, MAX_CHARS } from './lib/judge'
 import type { Application } from './state'
 import type { Move } from './types'
 
@@ -17,8 +17,13 @@ export interface AnswerRequest {
 
 export type AnswerResponse =
   | { kind: 'accepted'; move: Move }
-  | { kind: 'retry'; why: 'empty' | 'too-long' | 'unknown' }
+  | { kind: 'retry'; why: 'empty' | 'too-long' | 'unknown' | 'not-allowed' }
   | { kind: 'refused' }
+
+/** Letters, numbers and everyday punctuation. Leaves out < and >, which an answer never needs and markup does. */
+const ALLOWED = /^[\p{L}\p{N}\s+#.,'"’!?/&()-]*$/u
+
+const isSafe = (text: unknown): text is string => typeof text === 'string' && text.length <= MAX_CHARS && ALLOWED.test(text)
 
 export function receiveAnswer(app: Application, request: AnswerRequest, now: number): AnswerResponse {
   const question = questions[request.index]
@@ -26,6 +31,8 @@ export function receiveAnswer(app: Application, request: AnswerRequest, now: num
     return { kind: 'refused' }
   }
   if (now >= app.deadline) return { kind: 'accepted', move: { answer: '', level: null } }
+
+  if (!isSafe(request.text)) return { kind: 'retry', why: 'not-allowed' }
 
   const verdict = judge(question, request.text)
   return verdict.kind === 'scored'
@@ -36,6 +43,7 @@ export function receiveAnswer(app: Application, request: AnswerRequest, now: num
 /** Works levels out again from the saved answers, so an edited level is ignored. */
 export function rescore(moves: Move[]): Move[] {
   return moves.slice(0, questions.length).map(({ answer }, i) => {
+    if (!isSafe(answer)) return { answer: '', level: null }
     const verdict = judge(questions[i]!, answer)
     return verdict.kind === 'scored' ? { answer, level: verdict.level } : { answer: '', level: null }
   })

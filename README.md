@@ -74,7 +74,46 @@ My rules when working with an agent:
 - It also checks the deadline and the question order, so late, repeated or skipped-ahead answers don't count.
 - Saved progress is scored again from the answers when the page loads, so editing a saved level does nothing.
 
-**What this doesn't cover yet:** the prototype has no real backend, so this check runs in the browser, where someone determined could still get around it. In a real version it would run on Handshake's servers, along with the clock, the single attempt and the example answers, and each request would be tied to the signed-in student.
+### Two attacks this feature would invite
+
+A game that affects hiring gives people a reason to attack it, so I treated these as part of the feature.
+
+**Cross-site scripting (XSS): running code inside the game.** A typed answer is shown to the student and later to a recruiter. If it could carry code, someone could run a script on the page where the game is supposed to be. The prototype blocks this in layers:
+
+- Answers allow only letters, numbers and simple punctuation. `<img src=x onerror=alert(1)>` gets a clear message and is never scored or saved.
+- React shows every answer as plain text, and the code never inserts raw HTML.
+- Saved progress is checked on load (`src/storage.ts`). Unknown values are dropped, and a damaged save starts fresh instead of crashing.
+- A Content Security Policy in the built page tells the browser to refuse inline scripts and block requests to other sites.
+
+**Cross-site request forgery (CSRF): sabotaging someone else's score.** Another site could make a signed-in student's browser submit a bad answer and use up their one chance. The prototype has no accounts or requests to forge, so this can't be fixed here. On Handshake's servers, I would:
+
+- Require a CSRF token with every answer, and check that the request came from Handshake's own site.
+- Use `SameSite` cookies, so most requests started by other sites arrive signed out.
+- Check that the signed-in student owns that application and hasn't already answered.
+- Stop other sites from putting the game in a hidden frame (`frame-ancestors`).
+
+**What this doesn't cover yet:** the prototype has no real backend, so its checks run in the browser, where someone determined could still get around them. Before going live, scoring, the clock, the single attempt and the example answers would all have to move to Handshake's servers.
+
+## When things go wrong
+
+| State | What the student sees |
+| --- | --- |
+| Inbox loading | Placeholder rows while messages are sorted |
+| Sorting fails | A short message, a retry button and every message, newest first |
+| No strong matches | A suggestion to change preferences, with a button |
+| Empty inbox | A note that new messages will be sorted there |
+| Answer is sending | The button says "Checking" and the clock stops |
+| Answer fails to send | The answer is kept, the clock stays stopped, and one button sends it again |
+| Answer has unsafe characters | A message saying what to use instead |
+| The page crashes | A reload button instead of a blank screen |
+
+To see the errors, tick **Simulate errors** in the prototype label. The first try fails and the retry works. All of these fit a phone-sized screen too.
+
+## How I'd tell if it works better for students
+
+**Inbox:** I'd give half of students the matched inbox and keep the current one for the rest. The main measure is how many students reply to or apply from a message that fits them within a week. I'd also watch how often students move a message out of "Unlikely to fit", because that means the AI hid something good.
+
+**Secret Handshake:** I'd look at how many students choose to play, how many finish, and whether they say it felt fun or like more application questions. Students who skip should hear back as often as similar students who weren't offered it. If they hear back less, it isn't really optional, and I'd change or remove it.
 
 ## Assumptions
 

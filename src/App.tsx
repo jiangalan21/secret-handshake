@@ -1,10 +1,12 @@
-import { useEffect, useMemo, useReducer, useState } from 'react'
+import { useCallback, useEffect, useMemo, useReducer, useState } from 'react'
+import { simulateErrors, sortInbox } from './api'
 import { Shell } from './components/Shell'
-import { ThreadList } from './components/ThreadList'
+import { ThreadList, type InboxStatus } from './components/ThreadList'
 import { ThreadView } from './components/ThreadView'
 import { student, threads } from './data/threads'
 import { applyCorrection, matchJob } from './lib/match'
-import { load, reducer, save, type Phase } from './state'
+import { reducer, type Phase } from './state'
+import { load, save } from './storage'
 
 /** How long each scripted step waits before the next one, in milliseconds. */
 const DELAYS: Partial<Record<Phase, number>> = { applying: 900, applied: 1400, connected: 3500, seen: 2500 }
@@ -13,7 +15,16 @@ export function App() {
   const [state, dispatch] = useReducer(reducer, undefined, load)
   const [selected, setSelected] = useState<string | null>(null)
 
+  const [status, setStatus] = useState<InboxStatus>('loading')
+  const [failing, setFailing] = useState(false)
+
   useEffect(() => save(state), [state])
+
+  const sort = useCallback(() => {
+    setStatus('loading')
+    sortInbox().then(() => setStatus('ready'), () => setStatus('failed'))
+  }, [])
+  useEffect(sort, [sort])
 
   // Plays the company's side: application received, challenge sent, result seen, reply written.
   useEffect(() => {
@@ -43,11 +54,16 @@ export function App() {
   }
 
   return (
-    <Shell unread={unread} onReset={() => { dispatch({ type: 'reset' }); setSelected(null) }}>
+    <Shell
+      unread={unread}
+      failing={failing}
+      onFailing={(on) => { setFailing(on); simulateErrors(on); sort() }}
+      onReset={() => { dispatch({ type: 'reset' }); setSelected(null); sort() }}
+    >
       <div className={`inbox${thread ? ' reading' : ''}`}>
-        <ThreadList state={state} matches={matches} selected={selected} onSelect={open} dispatch={dispatch} />
+        <ThreadList status={status} onRetry={sort} state={state} matches={matches} selected={selected} onSelect={open} dispatch={dispatch} />
         {thread ? (
-          <ThreadView key={thread.id} thread={thread} match={matches[thread.id]!} state={state} dispatch={dispatch} onBack={() => setSelected(null)} />
+          <ThreadView key={thread.id} thread={thread} match={status === 'ready' ? matches[thread.id] : undefined} state={state} dispatch={dispatch} onBack={() => setSelected(null)} />
         ) : (
           <section className="thread empty">
             <svg viewBox="0 0 200 130" aria-hidden>

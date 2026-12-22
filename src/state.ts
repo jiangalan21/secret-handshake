@@ -1,6 +1,6 @@
 import { questions } from './data/handshake'
 import { defaultPreferences, threads } from './data/threads'
-import { receiveAnswer, rescore, type AnswerRequest } from './server'
+import { receiveAnswer, type AnswerRequest } from './server'
 import type { MatchLabel, Move, Preferences } from './types'
 
 /**
@@ -8,16 +8,9 @@ import type { MatchLabel, Move, Preferences } from './types'
  * Secret Handshake and return to it, but once it starts there is no way back,
  * which is what makes it a single attempt.
  */
-export type Phase =
-  | 'none'
-  | 'applying'
-  | 'applied'
-  | 'invited'
-  | 'skipped'
-  | 'playing'
-  | 'connected'
-  | 'seen'
-  | 'replied'
+export const PHASES = ['none', 'applying', 'applied', 'invited', 'skipped', 'playing', 'connected', 'seen', 'replied'] as const
+
+export type Phase = (typeof PHASES)[number]
 
 export interface Application {
   phase: Phase
@@ -59,7 +52,7 @@ export type Action =
   | { type: 'skip'; id: string }
   | { type: 'unskip'; id: string }
   | { type: 'start'; id: string; seconds: number; now: number }
-  | { type: 'answer'; id: string; request: AnswerRequest; now: number }
+  | { type: 'answer'; id: string; request: AnswerRequest; sentAt: number; now: number }
   | { type: 'next-question'; id: string; now: number }
   | { type: 'finish'; id: string }
   | { type: 'reset' }
@@ -110,8 +103,11 @@ export function reducer(state: State, action: Action): State {
         ? update({ phase: 'playing', seconds: action.seconds, deadline: action.now + action.seconds * 1000 })
         : state
     case 'answer': {
-      const response = receiveAnswer(app, action.request, action.now)
-      return response.kind === 'accepted' ? update({ moves: [...app.moves, response.move], deadline: null }) : state
+      const response = receiveAnswer(app, action.request, action.sentAt)
+      if (response.kind === 'accepted') return update({ moves: [...app.moves, response.move], deadline: null })
+      // Time spent waiting on the network isn't the student's fault, so it goes back on the clock.
+      const waited = action.now - action.sentAt
+      return response.kind === 'retry' && waited > 0 ? update({ deadline: app.deadline! + waited }) : state
     }
     case 'next-question':
       return app.phase === 'playing' && app.deadline === null && app.moves.length < questions.length
@@ -119,29 +115,5 @@ export function reducer(state: State, action: Action): State {
         : state
     case 'finish':
       return app.phase === 'playing' && app.moves.length === questions.length ? update({ phase: 'connected' }) : state
-  }
-}
-
-const KEY = 'secret-handshake-v1'
-
-export function load(): State {
-  try {
-    const saved = localStorage.getItem(KEY)
-    if (!saved) return initialState
-    const state = { ...initialState, ...(JSON.parse(saved) as Partial<State>) }
-    const applications = Object.fromEntries(
-      Object.entries(state.applications).map(([id, app]) => [id, { ...app, moves: rescore(app.moves) }]),
-    )
-    return { ...state, applications }
-  } catch {
-    return initialState
-  }
-}
-
-export function save(state: State) {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(state))
-  } catch {
-    // Private windows can refuse storage. The prototype still works for this visit.
   }
 }

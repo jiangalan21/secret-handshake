@@ -12,7 +12,11 @@ export const labelNames: Record<MatchLabel, string> = { strong: 'Strong match', 
 const tabs = ['Matched', 'All', 'Unread', 'Archived'] as const
 type Tab = (typeof tabs)[number]
 
+export type InboxStatus = 'loading' | 'ready' | 'failed'
+
 interface Props {
+  status: InboxStatus
+  onRetry: () => void
   state: State
   matches: Record<string, Match>
   selected: string | null
@@ -20,7 +24,7 @@ interface Props {
   dispatch: (action: Action) => void
 }
 
-export function ThreadList({ state, matches, selected, onSelect, dispatch }: Props) {
+export function ThreadList({ status, onRetry, state, matches, selected, onSelect, dispatch }: Props) {
   const [tab, setTab] = useState<Tab>('Matched')
   const [editing, setEditing] = useState(false)
   const [showUnlikely, setShowUnlikely] = useState(false)
@@ -66,14 +70,32 @@ export function ThreadList({ state, matches, selected, onSelect, dispatch }: Pro
         </button>
       </div>
       <div className="scroll">
-        {tab === 'Matched' ? (
+        {tab === 'Matched' && status === 'loading' ? (
+          <Loading />
+        ) : tab === 'Matched' && status === 'failed' ? (
+          <>
+            <div className="failed" role="alert">
+              <p><strong>We couldn't sort your messages.</strong> Here they are, newest first.</p>
+              <button className="plain" onClick={onRetry}>Try again</button>
+            </div>
+            {inbox.map((t) => row(t, false))}
+          </>
+        ) : tab === 'Matched' ? (
           <>
             {editing && (
               <Preferences prefs={state.prefs} onChange={(prefs) => dispatch({ type: 'set-prefs', prefs })} onClose={() => setEditing(false)} />
             )}
             <p className="summary" role="status">
-              {strongTotal} of {inbox.length} messages {strongTotal === 1 ? 'is a' : 'are'} strong {strongTotal === 1 ? 'match' : 'matches'}. AI reads each message against your profile and preferences.
+              {inbox.length === 0 ? 'Your inbox is empty. New messages will be sorted here.'
+                : strongTotal === 0 ? 'No strong matches right now.'
+                : `${strongTotal} of ${inbox.length} messages ${strongTotal === 1 ? 'is a strong match' : 'are strong matches'}. AI reads each message against your profile and preferences.`}
             </p>
+            {inbox.length > 0 && strongTotal === 0 && !editing && (
+              <div className="nudge">
+                <p>Try adding a role or location, or lowering your minimum pay.</p>
+                <button className="plain" onClick={() => setEditing(true)}>Change preferences</button>
+              </div>
+            )}
             {waiting.length > 0 && <><h2 className="grouphead">Ready for you</h2>{waiting.map((t) => row(t, true))}</>}
             {strong.length > 0 && <><h2 className="grouphead">Strong match</h2>{strong.map((t) => row(t, true))}</>}
             {maybe.length > 0 && <><h2 className="grouphead">Maybe</h2>{maybe.map((t) => row(t, true))}</>}
@@ -94,6 +116,17 @@ export function ThreadList({ state, matches, selected, onSelect, dispatch }: Pro
         )}
       </div>
     </section>
+  )
+}
+
+function Loading() {
+  return (
+    <div className="loading" role="status">
+      <p className="summary">Reading your messages</p>
+      {[0, 1, 2, 3].map((i) => (
+        <div key={i} className="bones" aria-hidden><i /><span><b /><b /><b /></span></div>
+      ))}
+    </div>
   )
 }
 

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { questions } from '../data/handshake'
 import { student } from '../data/threads'
 import { bestMove } from '../lib/judge'
-import { applicationFor, EXTRA_SECONDS, NORMAL_SECONDS, type Action, type State } from '../state'
+import { applicationFor, EXTRA_SECONDS, NORMAL_SECONDS, PHASES, type Action, type State } from '../state'
 import type { Match, Thread } from '../types'
 import { Hands } from './Hands'
 import { HandshakeGame, MoveList, Playback } from './HandshakeGame'
@@ -11,7 +11,8 @@ import { initials, labelNames } from './ThreadList'
 
 interface Props {
   thread: Thread
-  match: Match
+  /** Missing until the inbox has been sorted. */
+  match: Match | undefined
   state: State
   dispatch: (action: Action) => void
   onBack: () => void
@@ -20,7 +21,7 @@ interface Props {
 export function ThreadView({ thread: t, match, state, dispatch, onBack }: Props) {
   const app = applicationFor(state, t.id)
   const first = t.sender.split(' ')[0]!
-  const reached = (phase: typeof app.phase) => order.indexOf(app.phase) >= order.indexOf(phase)
+  const reached = (phase: typeof app.phase) => PHASES.indexOf(app.phase) >= PHASES.indexOf(phase)
   const archived = state.archived.includes(t.id)
 
   const end = useRef<HTMLDivElement>(null)
@@ -47,7 +48,7 @@ export function ThreadView({ thread: t, match, state, dispatch, onBack }: Props)
         <HandshakeGame id={t.id} company={t.company} recruiter={first} job={t.job.title} app={app} dispatch={dispatch} />
       ) : (
         <div className="messages">
-          <Fit match={match} onCorrect={(label) => dispatch({ type: 'correct', id: t.id, label })} />
+          {match && <Fit match={match} onCorrect={(label) => dispatch({ type: 'correct', id: t.id, label })} />}
           <Message from={t.sender} color={t.color}>
             <p>{t.body}</p>
             <JobCard thread={t} phase={app.phase} onApply={() => dispatch({ type: 'apply', id: t.id })} />
@@ -98,8 +99,6 @@ export function ThreadView({ thread: t, match, state, dispatch, onBack }: Props)
     </section>
   )
 }
-
-const order = ['none', 'applying', 'applied', 'invited', 'skipped', 'playing', 'connected', 'seen', 'replied']
 
 function Reply({ best }: { best: string | undefined }) {
   return best ? (
