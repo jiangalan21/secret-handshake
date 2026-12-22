@@ -11,7 +11,9 @@ My Handshake inbox has about 150 messages. Some fit me and most don't, but the o
 1. **Matched inbox.** AI reads each recruiter message, sums it up in one line, and sorts it into strong match, maybe or unlikely based on what it says and how well it fits your preferences. Changing your job preferences re-sorts them right away, and you can correct any label.
 2. **Secret Handshake.** After you apply, the company offers three short, optional questions, 25 seconds each, answered in one to three words. AI checks what each answer means in the context of the question, so there is no fixed list of right answers. Stronger answers earn better moves, from a wave up to a secret handshake. The three moves play back as your own handshake with that company, and a recruiter then sees it.
 
-It is meant to be fun, like a curveball question in a job description. It can only help: you can skip it, you see your moves instead of a score, and recruiters shouldn't use it to screen anyone out. If you play, you get one try per application.
+**Why it helps:** students often wait a long time to hear back. Three short answers give a recruiter a quick sense of how someone thinks, so each application should take less time to review and everyone in the pool should hear back sooner. It speeds up the screening process, but it doesn't move anyone ahead of other students.
+
+It can only help. You can skip it, you see your moves instead of a score, and recruiters shouldn't use it to screen anyone out or decide who to review first. It is also meant to be fun, like a curveball question in a job description. If you play, you get one try per application.
 
 To see the whole flow, open the message from Mina Okafor, choose **Quick apply**, then **Shake on it**. **Reset demo** starts the prototype over.
 
@@ -59,6 +61,10 @@ These are my own prompts from that chat, trimmed with "..." but otherwise as I t
 > assume your role is a student on handshake, how would you perceive this feature. give me an unbiased truthful opinion about these features
 
 > It is not a definitive screen for applicants but now it is an optional feature that can only help and is meant to be fun, like when a job description asks a curveball question.
+
+**I corrected the reasoning, too.** A priority boost for some students means a longer wait for others, so I changed the goal to a faster process:
+
+> it helps the screening process so students hear back faster and not necessarily gives them a "priority" over other students
 
 My rules when working with an agent:
 
@@ -113,9 +119,9 @@ To see the errors, tick **Simulate errors** in the prototype label. The first tr
 
 I would create web analytics to collect real data on my features and aggregate those into usable insights on how to improve, specifically:
 
-**Inbox:** The main tracker is to measure the amount of applications students reply to or apply from a message that that was matched to them by the AI on their preferences. Ideally, I would also contuct focus group testing where I'd give half of students the matched inbox and keep the current one for the rest then compare the mentioned statistic with a controlled baseline. I'd also watch how often students move a message out of "Unlikely to fit", because that means the AI hid something good.
+**Inbox:** The main tracker is to measure the amount of applications students reply to or apply from a message that was matched to them by the AI on their preferences. Ideally, I would also conduct focus group testing where I'd give half of students the matched inbox and keep the current one for the rest then compare the mentioned statistic with a controlled baseline. I'd also watch how often students move a message out of "Unlikely to fit", because that means the AI hid something good.
 
-**Secret Handshake:** I'd look at how many students choose to play, how many finish, and possibly add a feedback feature that pops up after finishing a handshake to understand whether they say it felt fun or just like more application questions. Then, ideally, cross reference this survey information with how often students hear back and the recruiter side of how it impacts their applicant screeening process. Additionally, conduct focus groups for students who decided to skip the handshake and compare with students who completed it. Ideally, the difference should be minor, and it should help mainly to speed up the screening process so students are less anxious. If they hear back less, it isn't really optional, and I'd change or remove it.
+**Secret Handshake:** I'd look at how many students choose to play, how many finish, and possibly add a feedback feature that pops up after finishing a handshake to understand whether they say it felt fun or just like more application questions. Then, ideally, cross reference this survey information with how often students hear back and the recruiter side of how it impacts their applicant screening process. Additionally, conduct focus groups for students who decided to skip the handshake and compare with students who completed it. Ideally, the difference should be minor, and it should help mainly to speed up the screening process so students are less anxious. If they hear back less, it isn't really optional, and I'd change or remove it.
 
 ## Assumptions
 
