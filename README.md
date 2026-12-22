@@ -28,18 +28,53 @@ npm run build   # type check and production build
 
 I used Claude to help flesh out my ideas for the feature, design it, and write the code. The problem, the idea and the final rules of the game are mine. Claude suggested the names of the moves, and I kept them.
 
+These are my own prompts from that chat, trimmed with "..." but otherwise as I typed them.
+
+**I started from a pain point I have as a user.**
+
+> a big pain is the fact that i have a 150 messages in the inbox some of them might match or some might not and i have to manually go through each one.
+
+> I only receive automated messages, and thus there is not an incentivization for me to look at my inbox in my opinion, let alone even respond ...
+
+**I considered students whose inbox looks different from mine.**
+
+> even someone who doesn't have that many inboxed messages they havent read, receiving notifications in my actual gmail about potential roles is how i often use handshake ... i think it would be helpful to apply that same logic to inboxed messages.
+
+**I proposed a solution with a clear purpose.**
+
+> I am thinking that on each job posting, there should be a small challenge. Let's call it the "Secret Handshake", the inspiration is derived from asymmetric/symmetric cryptography where only people who have the "Secret" can access whatever it is ...
+
+> the main purpose of this feature is to incentivize more students to leverage the inboxes by offering a boost in priority for specific roles.
+
+**I questioned my own ideas.** I thought about running the game as a chat with the recruiter, then saw the problem with it:
+
+> the caveat with this is it feels like you are just answering more questions that are part of the application, so maybe not this exactly
+
+**I threw out AI output that didn't work.** Claude's first sketch had the company open with an obvious answer that you had to beat. That gave away a hint, so I cut it:
+
+> do not give a hint ... make it a simple answer to the question, scored based on level of expertise
+
+**I asked for criticism, then changed the feature.** The challenge began as a priority boost. After this review, I made it optional and hid the score from students.
+
+> assume your role is a student on handshake, how would you perceive this feature. give me an unbiased truthful opinion about these features
+
+> It is not a definitive screen for applicants but now it is an optional feature that can only help and is meant to be fun, like when a job description asks a curveball question.
+
 My rules when working with an agent:
 
 - The idea and the reasons for it come from me.
 - It lays out options, and I choose before anything gets built.
 - Its code needs tests for the rules that matter, like the single attempt.
 
-**One output I threw out:** Claude's first sketch had the company open with an obvious answer that you had to beat. I cut it because it gave away a hint. A plain question scored by expertise is simpler and fairer.
-
-
 ## One choice in the code
 
-Each application moves through a fixed list of phases (`src/state.ts`): applied, invited, playing, connected, seen, replied. You can skip an invitation and come back to it, but once you start playing, phases only move forward, so a second attempt isn't possible. The current question stores the time it ends rather than the seconds left, so reloading the page can't buy more time.
+**The student's side sends only what they typed, never a level or a score.** If the browser sent the result, anyone could edit that request and give themselves a perfect handshake, which would be an unfair advantage in hiring.
+
+- `src/server.ts` stands in for the server. It takes the question number and the typed answer, and decides the level itself. A request has no field for a score, and a forged one is ignored.
+- It also checks the deadline and the question order, so late, repeated or skipped-ahead answers don't count.
+- Saved progress is scored again from the answers when the page loads, so editing a saved level does nothing.
+
+**What this doesn't cover yet:** the prototype has no real backend, so this check runs in the browser, where someone determined could still get around it. In a real version it would run on Handshake's servers, along with the clock, the single attempt and the example answers, and each request would be tied to the signed-in student.
 
 ## Assumptions
 

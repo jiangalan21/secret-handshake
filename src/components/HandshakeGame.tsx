@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { questions } from '../data/handshake'
-import { judge, MAX_CHARS, nameFor } from '../lib/judge'
+import { MAX_CHARS, nameFor } from '../lib/judge'
+import { receiveAnswer } from '../server'
 import type { Action, Application } from '../state'
 import type { Move } from '../types'
 import { Hands } from './Hands'
@@ -75,7 +76,7 @@ function Ask({ id, app, deadline, dispatch }: { id: string; app: Application; de
     const tick = () => {
       const remaining = Math.max(0, deadline - Date.now())
       setLeft(remaining)
-      if (remaining === 0) dispatch({ type: 'answer', id, index, move: { answer: '', level: null } })
+      if (remaining === 0) dispatch({ type: 'answer', id, request: { index, text: '' }, now: Date.now() })
     }
     tick()
     const timer = setInterval(tick, 200)
@@ -83,14 +84,16 @@ function Ask({ id, app, deadline, dispatch }: { id: string; app: Application; de
   }, [deadline, dispatch, id, index])
 
   function submit() {
-    const verdict = judge(question, text)
-    if (verdict.kind === 'scored') {
-      dispatch({ type: 'answer', id, index, move: { answer: text.trim(), level: verdict.level } })
+    const request = { index, text }
+    const now = Date.now()
+    const response = receiveAnswer(app, request, now)
+    if (response.kind !== 'retry') {
+      dispatch({ type: 'answer', id, request, now })
       return
     }
-    if (verdict.kind === 'empty') setNote('Type an answer first.')
-    if (verdict.kind === 'too-long') setNote('Keep it to one to three words.')
-    if (verdict.kind === 'unknown') setNote(`"${text.trim()}" isn't an answer this prototype knows. Try another.`)
+    if (response.why === 'empty') setNote('Type an answer first.')
+    if (response.why === 'too-long') setNote('Keep it to one to three words.')
+    if (response.why === 'unknown') setNote(`"${text.trim()}" isn't an answer this prototype knows. Try another.`)
     input.current?.focus()
     input.current?.select()
   }

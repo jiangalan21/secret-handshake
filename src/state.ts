@@ -1,5 +1,6 @@
 import { questions } from './data/handshake'
 import { defaultPreferences, threads } from './data/threads'
+import { receiveAnswer, rescore, type AnswerRequest } from './server'
 import type { MatchLabel, Move, Preferences } from './types'
 
 /**
@@ -58,7 +59,7 @@ export type Action =
   | { type: 'skip'; id: string }
   | { type: 'unskip'; id: string }
   | { type: 'start'; id: string; seconds: number; now: number }
-  | { type: 'answer'; id: string; index: number; move: Move }
+  | { type: 'answer'; id: string; request: AnswerRequest; now: number }
   | { type: 'next-question'; id: string; now: number }
   | { type: 'finish'; id: string }
   | { type: 'reset' }
@@ -108,11 +109,10 @@ export function reducer(state: State, action: Action): State {
       return app.phase === 'invited'
         ? update({ phase: 'playing', seconds: action.seconds, deadline: action.now + action.seconds * 1000 })
         : state
-    case 'answer':
-      // The index check drops a late timer or a double submit for a question already answered.
-      return app.phase === 'playing' && app.deadline !== null && app.moves.length === action.index
-        ? update({ moves: [...app.moves, action.move], deadline: null })
-        : state
+    case 'answer': {
+      const response = receiveAnswer(app, action.request, action.now)
+      return response.kind === 'accepted' ? update({ moves: [...app.moves, response.move], deadline: null }) : state
+    }
     case 'next-question':
       return app.phase === 'playing' && app.deadline === null && app.moves.length < questions.length
         ? update({ deadline: action.now + app.seconds * 1000 })
@@ -127,7 +127,12 @@ const KEY = 'secret-handshake-v1'
 export function load(): State {
   try {
     const saved = localStorage.getItem(KEY)
-    return saved ? { ...initialState, ...(JSON.parse(saved) as Partial<State>) } : initialState
+    if (!saved) return initialState
+    const state = { ...initialState, ...(JSON.parse(saved) as Partial<State>) }
+    const applications = Object.fromEntries(
+      Object.entries(state.applications).map(([id, app]) => [id, { ...app, moves: rescore(app.moves) }]),
+    )
+    return { ...state, applications }
   } catch {
     return initialState
   }
