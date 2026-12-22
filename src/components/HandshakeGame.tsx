@@ -133,7 +133,7 @@ function Landed(props: { move: Move; moves: Move[]; button: string; company: str
 
   // A short wait, so the Enter that sent the answer can't also skip the move.
   useEffect(() => {
-    const timer = setTimeout(() => next.current?.focus(), 500)
+    const timer = setTimeout(() => next.current?.focus({ preventScroll: true }), 500)
     return () => clearTimeout(timer)
   }, [finale])
 
@@ -180,6 +180,7 @@ export function MoveList({ moves }: { moves: Move[] }) {
     <ol className="movelist">
       {moves.map((m, i) => (
         <li key={i}>
+          <p>{questions[i]?.prompt}</p>
           <Hands level={m.level} still />
           <strong>{nameFor(m.level)}</strong>
           <span>{m.answer || 'No answer'}</span>

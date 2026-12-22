@@ -181,7 +181,9 @@ main { min-height: 0; }
 .landed h3 { font-size: 30px; letter-spacing: -0.015em; line-height: 1.15; }
 .landed .dark { margin-top: 16px; }
 .movelist { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; width: min(540px, 100%); }
-.movelist li { background: #fff; border-radius: 10px; padding: 8px 8px 12px; display: grid; justify-items: center; gap: 2px; font-size: 14px; text-align: center; align-content: start; }
+/* Rows are shared across the three tiles, so drawings line up under questions of any length. */
+.movelist li { background: #fff; border-radius: 10px; padding: 12px 10px; display: grid; grid-template-rows: subgrid; grid-row: span 4; justify-items: center; gap: 2px; font-size: 14px; text-align: center; }
+.movelist p { margin: 0; font-size: 13.5px; line-height: 1.3; text-wrap: balance; }
 .movelist .hands { width: min(120px, 100%); }
 .movelist span { color: var(--soft); overflow-wrap: anywhere; }
 
@@ -245,8 +247,10 @@ main { min-height: 0; }
   .jobfoot { flex-wrap: wrap; }
 }
 @media (max-width: 480px) {
-  .movelist { gap: 6px; }
-  .movelist li { padding: 6px 4px 10px; font-size: 12.5px; }
+  .movelist { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .movelist li { grid-template: auto auto auto / 84px minmax(0, 1fr); grid-row: auto; column-gap: 12px; justify-items: start; text-align: left; align-items: center; }
+  .movelist .hands { grid-area: 1 / 1 / 4 / 2; }
+  .movelist :is(p, strong, span) { grid-column: 2; }
   .message > .avatar { width: 30px; height: 30px; font-size: 12px; }
   .fit { align-items: start; flex-direction: column; gap: 10px; }
 }
