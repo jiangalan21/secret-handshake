@@ -30,17 +30,23 @@ npm run build   # type check and production build
 
 I used Claude to help flesh out my ideas, design the feature and write the code. The problem, the idea and the final rules of the game are mine. Claude suggested the names of the moves, and I kept them. The quotes are my own prompts, trimmed with "...".
 
-**I started from my own pain point, then considered students whose inbox looks different.**
+**I started from a pain point I have as a user.**
 
 > a big pain is the fact that i have a 150 messages in the inbox some of them might match or some might not and i have to manually go through each one.
 
-> even someone who doesn't have that many inboxed messages they havent read, receiving notifications in my actual gmail about potential roles is how i often use handshake ...
+**I considered students whose inbox looks different from mine.**
+
+> even someone who doesn't have that many inboxed messages they havent read, receiving notifications in my actual gmail about potential roles is how i often use handshake ... i think it would be helpful to apply that same logic to inboxed messages.
 
 **I proposed a solution with a clear purpose.**
 
 > Let's call it the "Secret Handshake", the inspiration is derived from asymmetric/symmetric cryptography where only people who have the "Secret" can access whatever it is ...
 
 > the main purpose of this feature is to incentivize more students to leverage the inboxes by offering a boost in priority for specific roles.
+
+**I questioned my own ideas.** I thought about running the game as a chat with the recruiter, then saw the problem with it.
+
+> the caveat with this is it feels like you are just answering more questions that are part of the application, so maybe not this exactly
 
 **I threw out AI output that didn't work.** Claude's first sketch had the company open with an obvious answer to beat, which gave away a hint.
 
