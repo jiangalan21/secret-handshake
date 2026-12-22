@@ -111,13 +111,13 @@ To see the errors, tick **Simulate errors** in the prototype label. The first tr
 
 ## How I'd tell if it works better for students
 
-**Inbox:** I'd give half of students the matched inbox and keep the current one for the rest. The main measure is how many students reply to or apply from a message that fits them within a week. I'd also watch how often students move a message out of "Unlikely to fit", because that means the AI hid something good.
+**Inbox:** I'd give half of students the matched inbox and keep the current one for the rest. The main tracker is to measure the amount of applications students reply to or apply from a message that that was matched to them by the AI on their preferences. I'd also watch how often students move a message out of "Unlikely to fit", because that means the AI hid something good.
 
 **Secret Handshake:** I'd look at how many students choose to play, how many finish, and whether they say it felt fun or like more application questions. Students who skip should hear back as often as similar students who weren't offered it. If they hear back less, it isn't really optional, and I'd change or remove it.
 
 ## Assumptions
 
 - **The AI is faked.** The inbox summaries are prewritten, matching follows fixed rules, and answers are checked against sample lists in `src/data/handshake.ts`, so some good answers won't be recognized. In a real version, a model would do all three, guided by each company's example answers.
-- **The employer side is assumed, not built.** Companies would write their own questions and example answers, and recruiters would see the moves and answers as something extra to talk about.
+- **The employer side is assumed, not built.** Companies would write their own questions using the AI so answers can be properly scored, and recruiters would see the moves and answers as something extra to talk about.
 - **The recruiter's reply is scripted.** In a real version, a person would write it.
 - Progress is saved only in your browser.
