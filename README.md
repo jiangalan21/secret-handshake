@@ -4,14 +4,14 @@ A prototype of a feature I'd like Handshake to have for students. It is not affi
 
 ## The problem
 
-My Handshake inbox has about 150 messages. Some fit me and most don't, and the only way to find out is to open each one. Many read as automated, so there is little reason to reply.
+My Handshake inbox has about 150 messages. Some fit me and most don't, but the only way to find out is to open each one. Additionally, almost all of them are automated messages, so I find little reason to reply/engage with it.
 
 ## What it does
 
-1. **Matched inbox.** Recruiter messages are sorted into strong match, maybe and unlikely, each with a one-line reason. Changing your preferences re-sorts them right away, and you can correct any label.
-2. **Secret Handshake.** After you apply, the company sends three short questions, 25 seconds each, answered in one to three words. Stronger answers earn better moves, from a wave up to a secret handshake. The three moves play back as your own handshake with that company, and a recruiter then sees it.
+1. **Matched inbox.** Recruiter messages are sorted into strong match, maybe and unlikely, each with a one-line reason. Changing your job preferences re-sorts them right away, and you can correct any label.
+2. **Secret Handshake.** After you apply, the company sends three short questions, 25 seconds each, answered in one to three words. Stronger answers earn more points, from a wave up to a secret handshake. The three moves play back as your own handshake with that company, and a recruiter then sees it.
 
-You get one try per application. The score helps sort applicants and never rejects anyone.
+You get one try per application. The score helps sort through applicants by having them answer quick, interview-like questions that is fun and engaging, but also never rejects anyone.
 
 To see the whole flow, open the message from Mina Okafor, choose **Quick apply**, then **Shake on it**. **Reset demo** starts the prototype over.
 
@@ -26,7 +26,7 @@ npm run build   # type check and production build
 
 ## How I worked with AI
 
-I used Claude to research what Handshake already does, write the code and draw the hands. The problem, the idea and the final rules of the game are mine. Claude suggested the names of the moves, and I kept them.
+I used Claude to help flesh out my ideas for the feature, design it, and write the code. The problem, the idea and the final rules of the game are mine. Claude suggested the names of the moves, and I kept them.
 
 My rules when working with an agent:
 
@@ -35,6 +35,7 @@ My rules when working with an agent:
 - Its code needs tests for the rules that matter, like the single attempt.
 
 **One output I threw out:** Claude's first sketch had the company open with an obvious answer that you had to beat. I cut it because it gave away a hint. A plain question scored by expertise is simpler and fairer.
+
 
 ## One choice in the code
 
