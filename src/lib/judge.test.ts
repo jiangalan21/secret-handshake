@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { LEVELS, questions } from '../data/handshake'
-import { bestMove, judge, MAX_CHARS, MAX_WORDS, normalize, totalScore } from './judge'
+import { bestMove, judge, MAX_CHARS, MAX_WORDS, normalize } from './judge'
 
 const [page, ship, api] = questions as [typeof questions[0], typeof questions[0], typeof questions[0]]
 
@@ -20,6 +20,10 @@ describe('judge', () => {
     expect(judge(api, 'idempotancy')).toEqual({ kind: 'scored', level: 'secret' })
     expect(judge(api, 'tiemout')).toEqual({ kind: 'scored', level: 'grip' })
     expect(judge(page, 'abs')).toEqual({ kind: 'unknown' })
+  })
+  it('reads past extra words', () => {
+    expect(judge(page, 'slow database query')).toEqual({ kind: 'scored', level: 'grip' })
+    expect(judge(ship, 'have a rollback')).toEqual({ kind: 'scored', level: 'dap' })
   })
   it('turns away sentences, blanks and unrelated answers without scoring them', () => {
     expect(judge(page, 'because the images are too big').kind).toBe('too-long')
@@ -47,13 +51,12 @@ describe('answer key', () => {
   })
 })
 
-it('adds up a score and finds the best answer', () => {
+it('finds the best answer', () => {
   const moves = [
     { answer: 'ads', level: 'wave' as const },
     { answer: '', level: null },
     { answer: 'idempotency', level: 'secret' as const },
   ]
-  expect(totalScore(moves)).toBe(120)
   expect(bestMove(moves)?.answer).toBe('idempotency')
   expect(bestMove([{ answer: '', level: null }])).toBeUndefined()
 })

@@ -23,6 +23,13 @@ describe('secret handshake flow', () => {
     const again = run([start, { type: 'apply', id }, answer(0), next], done)
     expect(again).toEqual(done)
   })
+  it('can be skipped and picked up later, but not once it has started', () => {
+    const skipped = run([...invited, { type: 'skip', id }])
+    expect(applicationFor(skipped, id).phase).toBe('skipped')
+    expect(applicationFor(run([start], skipped), id).phase).toBe('skipped')
+    expect(applicationFor(run([{ type: 'unskip', id }, start], skipped), id).phase).toBe('playing')
+    expect(applicationFor(run([...invited, start, { type: 'skip', id }]), id).phase).toBe('playing')
+  })
   it('ignores a second answer to the same question', () => {
     const app = applicationFor(run([...invited, start, answer(0), answer(0), answer(1)]), id)
     expect(app.moves).toHaveLength(1)

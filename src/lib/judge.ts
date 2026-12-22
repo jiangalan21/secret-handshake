@@ -53,6 +53,12 @@ export function judge(question: Question, input: string): Verdict {
       if (question.answers[id].some((a) => nearlyEqual(singular(normalize(a)), key))) return { kind: 'scored', level: id }
     }
   }
+  // Read past extra words: "slow database query" still means "slow query".
+  const words = key.split(' ').map(singular)
+  for (const { id } of [...LEVELS].reverse()) {
+    const found = question.answers[id].some((a) => normalize(a).split(' ').every((w) => words.includes(singular(w))))
+    if (found) return { kind: 'scored', level: id }
+  }
   return { kind: 'unknown' }
 }
 
@@ -63,8 +69,6 @@ function isListed(question: Question, text: string) {
 export const pointsFor = (level: LevelId | null) => LEVELS.find((l) => l.id === level)?.points ?? 0
 
 export const nameFor = (level: LevelId | null) => LEVELS.find((l) => l.id === level)?.name ?? 'Left hanging'
-
-export const totalScore = (moves: Move[]) => moves.reduce((sum, m) => sum + pointsFor(m.level), 0)
 
 export function bestMove(moves: Move[]): Move | undefined {
   return moves.filter((m) => m.level).sort((a, b) => pointsFor(b.level) - pointsFor(a.level))[0]

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { LEVELS, questions } from '../data/handshake'
-import { judge, MAX_CHARS, nameFor, pointsFor, totalScore } from '../lib/judge'
+import { questions } from '../data/handshake'
+import { judge, MAX_CHARS, nameFor } from '../lib/judge'
 import type { Action, Application } from '../state'
 import type { Move } from '../types'
 import { Hands } from './Hands'
@@ -8,13 +8,13 @@ import { Hands } from './Hands'
 interface Props {
   id: string
   company: string
+  recruiter: string
+  job: string
   app: Application
   dispatch: (action: Action) => void
 }
 
-export const MAX_SCORE = questions.length * LEVELS.at(-1)!.points
-
-export function HandshakeGame({ id, company, app, dispatch }: Props) {
+export function HandshakeGame({ id, company, recruiter, job, app, dispatch }: Props) {
   const { moves, deadline } = app
 
   if (deadline !== null) {
@@ -37,6 +37,8 @@ export function HandshakeGame({ id, company, app, dispatch }: Props) {
           moves={moves}
           button={done ? 'See your handshake' : 'Next question'}
           company={company}
+          recruiter={recruiter}
+          job={job}
           done={done}
           onNext={() => dispatch(done ? { type: 'finish', id } : { type: 'next-question', id, now: Date.now() })}
         />
@@ -88,7 +90,7 @@ function Ask({ id, app, deadline, dispatch }: { id: string; app: Application; de
     }
     if (verdict.kind === 'empty') setNote('Type an answer first.')
     if (verdict.kind === 'too-long') setNote('Keep it to one to three words.')
-    if (verdict.kind === 'unknown') setNote(`"${text.trim()}" isn't on the list. Try another.`)
+    if (verdict.kind === 'unknown') setNote(`"${text.trim()}" isn't an answer this prototype knows. Try another.`)
     input.current?.focus()
     input.current?.select()
   }
@@ -124,7 +126,7 @@ function Ask({ id, app, deadline, dispatch }: { id: string; app: Application; de
   )
 }
 
-function Landed(props: { move: Move; moves: Move[]; button: string; company: string; done: boolean; onNext: () => void }) {
+function Landed(props: { move: Move; moves: Move[]; button: string; company: string; recruiter: string; job: string; done: boolean; onNext: () => void }) {
   const { move, moves } = props
   const [finale, setFinale] = useState(false)
   const next = useRef<HTMLButtonElement>(null)
@@ -137,12 +139,15 @@ function Landed(props: { move: Move; moves: Move[]; button: string; company: str
 
   if (finale) {
     return (
-      <div className="landed finale">
-        <h3>Your handshake with {props.company}</h3>
+      <div className="card invite finale">
         <Playback moves={moves} />
+        <div>
+          <h4>Your Secret Handshake with {props.company}</h4>
+          <p>You're done. These three moves will be added to your {props.job} application, where {props.recruiter} can see them along with your answers.</p>
+          <p><strong>It can only help you.</strong> Nothing here counts against your application.</p>
+        </div>
         <MoveList moves={moves} />
-        <p className="score"><strong>{totalScore(moves)}</strong> of {MAX_SCORE}</p>
-        <button ref={next} className="dark" onClick={props.onNext}>Back to the chat</button>
+        <button ref={next} className="dark" onClick={props.onNext}>Add to my application</button>
       </div>
     )
   }
@@ -152,7 +157,7 @@ function Landed(props: { move: Move; moves: Move[]; button: string; company: str
       <div className="landed" aria-live="polite">
         <Hands level={move.level} />
         <h3>{nameFor(move.level)}</h3>
-        <p>{move.level ? <>"{move.answer}" earned {pointsFor(move.level)} points</> : 'Time ran out on this one.'}</p>
+        <p>{move.level ? <>for "{move.answer}"</> : 'Time ran out on this one.'}</p>
         <button ref={next} className="dark" onClick={() => (props.done ? setFinale(true) : props.onNext())}>{props.button}</button>
       </div>
     </>

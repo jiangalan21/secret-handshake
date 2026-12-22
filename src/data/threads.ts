@@ -27,6 +27,7 @@ export const threads: Thread[] = [
     date: 'Dec 21',
     unread: true,
     body: 'Hi Jordan, your background caught our eye! We are hiring registered nurses for our new graduate residency. Apply this week to be considered.',
+    summary: 'Hiring registered nurses.',
     job: { title: 'New Grad Registered Nurse', family: 'Other', place: 'San Diego', pay: 46, skills: ['Nursing license'], sponsors: false, dates: 'Starts July 2027' },
   },
   {
@@ -39,6 +40,7 @@ export const threads: Thread[] = [
     date: 'Dec 20',
     unread: true,
     body: 'Hi Jordan, Fernway builds trip planning tools for national parks. Our web team is looking for a summer intern who enjoys making pages fast and easy to use. You would ship to real visitors in your first month.',
+    summary: 'Web intern for a park trip planner.',
     job: { title: 'Software Engineer Intern', family: 'Software', place: 'San Francisco', pay: 48, skills: ['React', 'TypeScript'], sponsors: true, dates: 'June 14 to August 27, 2027', handshake: true },
   },
   {
@@ -51,6 +53,7 @@ export const threads: Thread[] = [
     date: 'Dec 19',
     unread: true,
     body: 'Jordan, be your own boss! Our sales associates set their own hours and earn uncapped commission. Reply YES to book an interview.',
+    summary: 'Commission-based insurance sales.',
     job: { title: 'Insurance Sales Associate', family: 'Other', place: 'Los Angeles', pay: 18, skills: ['Sales'], sponsors: false, dates: 'Rolling start' },
   },
   {
@@ -63,6 +66,7 @@ export const threads: Thread[] = [
     date: 'Dec 18',
     unread: true,
     body: 'Hi Jordan, our routing team in Denver is hiring interns to work on the services that plan 9,000 deliveries a day. I would love to tell you more.',
+    summary: 'Backend intern on delivery routing.',
     job: { title: 'Backend Engineer Intern', family: 'Software', place: 'Denver', pay: 41, skills: ['Python', 'SQL'], sponsors: true, dates: 'June 1 to August 20, 2027' },
   },
   {
@@ -75,6 +79,7 @@ export const threads: Thread[] = [
     date: 'Dec 17',
     unread: true,
     body: 'Hi Jordan, love the outdoors? Join our assistant manager program and lead a team of twelve from day one.',
+    summary: 'Store manager training program.',
     job: { title: 'Assistant Store Manager', family: 'Other', place: 'Denver', pay: 23, skills: ['Retail'], sponsors: false, dates: 'Starts May 2027' },
   },
   {
@@ -87,6 +92,7 @@ export const threads: Thread[] = [
     date: 'Dec 16',
     unread: true,
     body: 'Hi Jordan, I run the team behind our coastal sensor dashboard. We are small, remote, and looking for an intern who is happy moving between the front end and the data behind it.',
+    summary: 'Small remote team, coastal sensor data.',
     job: { title: 'Full-Stack Engineer Intern', family: 'Software', place: 'Remote', pay: 42, skills: ['TypeScript', 'Python'], sponsors: false, dates: 'June 7 to September 3, 2027' },
   },
   {
@@ -99,6 +105,7 @@ export const threads: Thread[] = [
     date: 'Dec 14',
     unread: false,
     body: 'Hi Jordan, we are growing the engine team on our next co-op adventure and would like to meet students who enjoy low-level work.',
+    summary: 'Engine work on a co-op game.',
     job: { title: 'Gameplay Engineer Intern', family: 'Software', place: 'San Diego', pay: 36, skills: ['C++'], sponsors: false, dates: 'June 21 to September 10, 2027' },
   },
   {
@@ -111,6 +118,7 @@ export const threads: Thread[] = [
     date: 'Dec 12',
     unread: true,
     body: 'Hi Jordan, our analytics group helps clinics shorten wait times. We have two summer openings for students who like SQL and clear charts.',
+    summary: 'Analytics to shorten clinic waits.',
     job: { title: 'Data Analyst Intern', family: 'Data', place: 'Los Angeles', pay: 34, skills: ['SQL', 'Python'], sponsors: true, dates: 'June 14 to August 20, 2027' },
   },
   {
@@ -123,6 +131,7 @@ export const threads: Thread[] = [
     date: 'Dec 10',
     unread: true,
     body: 'Hey Jordan! Spend your summer by the lake. We are hiring counselors for archery, canoeing and crafts.',
+    summary: 'Summer camp counselors.',
     job: { title: 'Summer Camp Counselor', family: 'Other', place: 'Denver', pay: 17, skills: ['First aid'], sponsors: false, dates: 'June 20 to August 14, 2027' },
   },
   {
@@ -135,6 +144,7 @@ export const threads: Thread[] = [
     date: 'Dec 9',
     unread: true,
     body: 'Hi Jordan, want to see an idea become a reality? Become a Vela campus ambassador and earn free products.',
+    summary: 'Campus brand ambassador.',
     job: { title: 'Campus Ambassador', family: 'Other', place: 'Remote', pay: 15, skills: ['Social media'], sponsors: false, dates: 'Spring 2027' },
   },
 ]

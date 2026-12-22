@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronRight, SlidersHorizontal } from 'lucide-react'
+import { ChevronDown, ChevronRight, SlidersHorizontal, Sparkles } from 'lucide-react'
 import { useState } from 'react'
 import { threads } from '../data/threads'
 import { applicationFor, type Action, type State } from '../state'
@@ -72,9 +72,9 @@ export function ThreadList({ state, matches, selected, onSelect, dispatch }: Pro
               <Preferences prefs={state.prefs} onChange={(prefs) => dispatch({ type: 'set-prefs', prefs })} onClose={() => setEditing(false)} />
             )}
             <p className="summary" role="status">
-              {strongTotal} of {inbox.length} messages {strongTotal === 1 ? 'is a' : 'are'} strong {strongTotal === 1 ? 'match' : 'matches'} for you
+              {strongTotal} of {inbox.length} messages {strongTotal === 1 ? 'is a' : 'are'} strong {strongTotal === 1 ? 'match' : 'matches'}. AI reads each message against your profile and preferences.
             </p>
-            {waiting.length > 0 && <><h2 className="grouphead">Waiting on you</h2>{waiting.map((t) => row(t, true))}</>}
+            {waiting.length > 0 && <><h2 className="grouphead">Ready for you</h2>{waiting.map((t) => row(t, true))}</>}
             {strong.length > 0 && <><h2 className="grouphead">Strong match</h2>{strong.map((t) => row(t, true))}</>}
             {maybe.length > 0 && <><h2 className="grouphead">Maybe</h2>{maybe.map((t) => row(t, true))}</>}
             {unlikely.length > 0 && (
@@ -102,10 +102,10 @@ function Row(props: { thread: Thread; state: State; match: Match; showReason: bo
   const phase = applicationFor(state, t.id).phase
   const unread = !state.read.includes(t.id)
   const preview =
-    phase === 'invited' || phase === 'playing' ? 'Your Secret Handshake is ready'
+    phase === 'invited' || phase === 'playing' ? 'Optional: your Secret Handshake'
     : phase === 'replied' ? `${t.sender.split(' ')[0]} replied to you`
     : phase === 'connected' || phase === 'seen' ? 'Connected'
-    : phase === 'applied' ? 'You applied'
+    : phase === 'applied' || phase === 'skipped' ? 'You applied'
     : t.body
   return (
     <button className={`row${props.selected ? ' selected' : ''}${unread ? ' unread' : ''}`} onClick={props.onSelect} aria-current={props.selected || undefined}>
@@ -114,7 +114,7 @@ function Row(props: { thread: Thread; state: State; match: Match; showReason: bo
         <span className="rowtop"><strong>{t.sender}</strong><time>{t.date}</time></span>
         <span className="line">{t.job.title} · {t.company}</span>
         {props.showReason && phase === 'none'
-          ? <span className="reason">{match.reason}</span>
+          ? <span className="reason"><Sparkles size={13} aria-label="AI summary" /> {t.summary} {match.short}</span>
           : <span className={`line${phase === 'none' ? ' soft' : ' news'}`}>{preview}</span>}
       </span>
       {unread && <span className="dot" aria-label="Unread" />}

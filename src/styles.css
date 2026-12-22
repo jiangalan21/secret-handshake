@@ -82,6 +82,7 @@ main { min-height: 0; }
 .rowtop time { font-size: 14px; color: var(--soft); flex: none; }
 .line { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .soft { color: var(--soft); }
+.reason svg { vertical-align: -1px; color: var(--purple); }
 .reason { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 14px; color: var(--soft); }
 .news { font-weight: 550; }
 .dot { position: absolute; left: 9px; top: 31px; width: 7px; height: 7px; border-radius: 9px; background: var(--focus); }
@@ -135,6 +136,10 @@ main { min-height: 0; }
 .invite { display: grid; grid-template-columns: 190px 1fr; gap: 20px; align-items: center; background: #f6f0ff; border-color: transparent; }
 .invite p { margin-top: 6px; }
 .invite .check { margin: 12px 0; }
+.invite h4 small { font-size: 12.5px; font-weight: 550; background: var(--lime); border-radius: 99px; padding: 3px 9px; margin-left: 6px; vertical-align: 2px; }
+.actions { display: flex; gap: 8px; }
+.actions .plain { height: 38px; }
+.link { flex: none; text-decoration: underline; text-underline-offset: 3px; }
 .invite details { margin-top: 12px; font-size: 14px; }
 .invite summary { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .result { background: #f6f0ff; border-color: transparent; }
@@ -179,8 +184,11 @@ main { min-height: 0; }
 .movelist li { background: #fff; border-radius: 10px; padding: 8px 8px 12px; display: grid; justify-items: center; gap: 2px; font-size: 14px; text-align: center; align-content: start; }
 .movelist .hands { width: min(120px, 100%); }
 .movelist span { color: var(--soft); overflow-wrap: anywhere; }
-.score { margin-top: 12px; }
-.score strong { font-size: 26px; letter-spacing: -0.01em; }
+
+.finale { margin: auto; background: #fff; border-color: var(--line); padding: 24px; width: min(640px, 100%); max-width: none; grid-template-columns: 220px 1fr; }
+.finale .movelist { grid-column: 1 / -1; width: 100%; margin: 0; }
+.finale .movelist li { background: #f6f0ff; }
+.finale > .dark { grid-column: 1 / -1; justify-self: start; }
 
 /* Hands */
 .hands { overflow: hidden; display: block; }
@@ -230,7 +238,8 @@ main { min-height: 0; }
   .fold { margin-bottom: 0; }
   .tabs button { padding: 0 11px; }
   .invite { grid-template-columns: minmax(0, 1fr); }
-  .invite .hands { width: 170px; }
+  .invite > .hands { width: 170px; }
+  .finale > .hands { width: 220px; justify-self: center; }
   .card { padding: 14px; }
   .game { padding: 18px 16px; }
   .jobfoot { flex-wrap: wrap; }

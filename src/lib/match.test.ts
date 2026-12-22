@@ -12,7 +12,7 @@ describe('matchJob', () => {
   })
   it('keeps the right role in the wrong place as a maybe, and says why', () => {
     const m = matchJob(job('cobalt'), prefs, student.skills)
-    expect(m).toEqual({ label: 'maybe', reason: 'Right role, but it is in Denver.' })
+    expect(m).toMatchObject({ label: 'maybe', reason: 'Right role, but it is in Denver.' })
   })
   it('folds away unrelated roles', () => {
     for (const id of ['harbor', 'summit', 'peakline', 'juniper', 'vela']) expect(label(id)).toBe('unlikely')

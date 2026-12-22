@@ -3,14 +3,16 @@ import { defaultPreferences, threads } from './data/threads'
 import type { MatchLabel, Move, Preferences } from './types'
 
 /**
- * One application moves through these phases in order and never goes back,
- * which is what makes the Secret Handshake a single attempt.
+ * One application moves through these phases in order. A student can skip the
+ * Secret Handshake and return to it, but once it starts there is no way back,
+ * which is what makes it a single attempt.
  */
 export type Phase =
   | 'none'
   | 'applying'
   | 'applied'
   | 'invited'
+  | 'skipped'
   | 'playing'
   | 'connected'
   | 'seen'
@@ -53,6 +55,8 @@ export type Action =
   | { type: 'toggle-archive'; id: string }
   | { type: 'apply'; id: string }
   | { type: 'advance'; id: string; from: Phase }
+  | { type: 'skip'; id: string }
+  | { type: 'unskip'; id: string }
   | { type: 'start'; id: string; seconds: number; now: number }
   | { type: 'answer'; id: string; index: number; move: Move }
   | { type: 'next-question'; id: string; now: number }
@@ -96,6 +100,10 @@ export function reducer(state: State, action: Action): State {
       const next = NEXT[app.phase]
       return next && app.phase === action.from ? update({ phase: next }) : state
     }
+    case 'skip':
+      return app.phase === 'invited' ? update({ phase: 'skipped' }) : state
+    case 'unskip':
+      return app.phase === 'skipped' ? update({ phase: 'invited' }) : state
     case 'start':
       return app.phase === 'invited'
         ? update({ phase: 'playing', seconds: action.seconds, deadline: action.now + action.seconds * 1000 })

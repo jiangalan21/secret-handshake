@@ -2,11 +2,11 @@ import { Archive, ArchiveRestore, ArrowLeft, Banknote, CalendarDays, Check, MapP
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { questions } from '../data/handshake'
 import { student } from '../data/threads'
-import { bestMove, totalScore } from '../lib/judge'
+import { bestMove } from '../lib/judge'
 import { applicationFor, EXTRA_SECONDS, NORMAL_SECONDS, type Action, type State } from '../state'
 import type { Match, Thread } from '../types'
 import { Hands } from './Hands'
-import { HandshakeGame, MAX_SCORE, MoveList, Playback } from './HandshakeGame'
+import { HandshakeGame, MoveList, Playback } from './HandshakeGame'
 import { initials, labelNames } from './ThreadList'
 
 interface Props {
@@ -44,7 +44,7 @@ export function ThreadView({ thread: t, match, state, dispatch, onBack }: Props)
       </header>
 
       {app.phase === 'playing' ? (
-        <HandshakeGame id={t.id} company={t.company} app={app} dispatch={dispatch} />
+        <HandshakeGame id={t.id} company={t.company} recruiter={first} job={t.job.title} app={app} dispatch={dispatch} />
       ) : (
         <div className="messages">
           <Fit match={match} onCorrect={(label) => dispatch({ type: 'correct', id: t.id, label })} />
@@ -61,15 +61,22 @@ export function ThreadView({ thread: t, match, state, dispatch, onBack }: Props)
 
           {app.phase === 'invited' && (
             <Message from={t.company} color={t.color} tag="Automatic reply">
-              <p>Hi {student.first}, your application is in. Here is your Secret Handshake.</p>
-              <Invite company={t.company} onStart={(seconds) => dispatch({ type: 'start', id: t.id, seconds, now: Date.now() })} />
+              <p>Hi {student.first}, your application is in. If you'd like, here is an optional Secret Handshake.</p>
+              <Invite company={t.company} recruiter={first} onSkip={() => dispatch({ type: 'skip', id: t.id })} onStart={(seconds) => dispatch({ type: 'start', id: t.id, seconds, now: Date.now() })} />
             </Message>
+          )}
+
+          {app.phase === 'skipped' && (
+            <p className="status" role="status">
+              You skipped the Secret Handshake. Your application is unchanged.
+              <button className="link" onClick={() => dispatch({ type: 'unskip', id: t.id })}>Bring it back</button>
+            </p>
           )}
 
           {reached('connected') && (
             <>
               <Message from={t.company} color={t.color} tag="Automatic reply">
-                <p>That's a handshake. {first} can see it now.</p>
+                <p>Your Secret Handshake is now part of your application.</p>
                 <div className="card result">
                   <ReplayableHandshake company={t.company} moves={app.moves} />
                 </div>
@@ -92,7 +99,7 @@ export function ThreadView({ thread: t, match, state, dispatch, onBack }: Props)
   )
 }
 
-const order = ['none', 'applying', 'applied', 'invited', 'playing', 'connected', 'seen', 'replied']
+const order = ['none', 'applying', 'applied', 'invited', 'skipped', 'playing', 'connected', 'seen', 'replied']
 
 function Reply({ best }: { best: string | undefined }) {
   return best ? (
@@ -141,7 +148,7 @@ function JobCard({ thread: t, phase, onApply }: { thread: Thread; phase: string;
       {phase === 'none' || phase === 'applying' ? (
         <div className="jobfoot">
           <button className="dark" onClick={onApply} disabled={phase === 'applying'}>{phase === 'applying' ? 'Applying' : 'Quick apply'}</button>
-          {job.handshake && <p>{t.company} sends a Secret Handshake after you apply.</p>}
+          {job.handshake && <p>{t.company} offers an optional Secret Handshake after you apply.</p>}
         </div>
       ) : (
         <p className="applied"><Check size={16} /> Applied today</p>
@@ -150,20 +157,23 @@ function JobCard({ thread: t, phase, onApply }: { thread: Thread; phase: string;
   )
 }
 
-function Invite({ company, onStart }: { company: string; onStart: (seconds: number) => void }) {
+function Invite({ company, recruiter, onStart, onSkip }: { company: string; recruiter: string; onStart: (seconds: number) => void; onSkip: () => void }) {
   const [extra, setExtra] = useState(false)
   return (
     <div className="card invite">
       <Hands level="grip" />
       <div>
-        <h4>Secret Handshake</h4>
-        <p>{questions.length} questions, {extra ? EXTRA_SECONDS : NORMAL_SECONDS} seconds each, one to three words per answer. Stronger answers earn better moves.</p>
-        <p><strong>You get one try,</strong> and the clock keeps running if you leave.</p>
+        <h4>Secret Handshake <small>Optional</small></h4>
+        <p>{questions.length} questions, {extra ? EXTRA_SECONDS : NORMAL_SECONDS} seconds each, one to three words per answer. AI reads each answer in the context of the question, and stronger answers earn better moves.</p>
+        <p><strong>It can only help you.</strong> Skip it and your application stays the same. If you play, you get one try, and the clock keeps running if you leave.</p>
         <label className="check"><input type="checkbox" checked={extra} onChange={(e) => setExtra(e.target.checked)} /> Give me extra time ({company} won't be told)</label>
-        <button className="dark" onClick={() => onStart(extra ? EXTRA_SECONDS : NORMAL_SECONDS)}>Shake on it</button>
+        <div className="actions">
+          <button className="dark" onClick={() => onStart(extra ? EXTRA_SECONDS : NORMAL_SECONDS)}>Shake on it</button>
+          <button className="plain" onClick={onSkip}>Skip</button>
+        </div>
         <details>
-          <summary>How {company} uses this</summary>
-          <p>{company} writes the questions and decides which answers are strongest. Your score helps sort applicants and never rejects anyone. Similar scores are shown in random order.</p>
+          <summary>How recruiters see this</summary>
+          <p>It's meant to be fun, like a curveball question in a job description. {recruiter} sees your moves and answers as something extra to talk about. It isn't used to screen anyone out.</p>
         </details>
       </div>
     </div>
@@ -180,7 +190,6 @@ function ReplayableHandshake({ company, moves }: { company: string; moves: State
       </div>
       {plays > 0 && <Playback key={plays} moves={moves} />}
       <MoveList moves={moves} />
-      <p className="score"><strong>{totalScore(moves)}</strong> of {MAX_SCORE}</p>
     </>
   )
 }

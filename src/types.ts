@@ -25,6 +25,8 @@ export interface Thread {
   date: string
   unread: boolean
   body: string
+  /** Stand-in for the AI's short summary of the message. */
+  summary: string
   job: Job
 }
 
@@ -39,7 +41,10 @@ export type MatchLabel = 'strong' | 'maybe' | 'unlikely'
 
 export interface Match {
   label: MatchLabel
+  /** Full explanation, shown when the message is open. */
   reason: string
+  /** Shorter version for the message list. */
+  short: string
 }
 
 export type LevelId = 'wave' | 'bump' | 'grip' | 'dap' | 'secret'
