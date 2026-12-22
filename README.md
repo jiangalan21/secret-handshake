@@ -28,77 +28,42 @@ npm run build   # type check and production build
 
 ## How I worked with AI
 
-I used Claude to help flesh out my ideas for the feature, design it, and write the code. The problem, the idea and the final rules of the game are mine. Claude suggested the names of the moves, and I kept them.
+I used Claude to help flesh out my ideas, design the feature and write the code. The problem, the idea and the final rules of the game are mine. Claude suggested the names of the moves, and I kept them. The quotes are my own prompts, trimmed with "...".
 
-These are my own prompts from that chat, trimmed with "..." but otherwise as I typed them.
-
-**I started from a pain point I have as a user.**
+**I started from my own pain point, then considered students whose inbox looks different.**
 
 > a big pain is the fact that i have a 150 messages in the inbox some of them might match or some might not and i have to manually go through each one.
 
-> I only receive automated messages, and thus there is not an incentivization for me to look at my inbox in my opinion, let alone even respond ...
-
-**I considered students whose inbox looks different from mine.**
-
-> even someone who doesn't have that many inboxed messages they havent read, receiving notifications in my actual gmail about potential roles is how i often use handshake ... i think it would be helpful to apply that same logic to inboxed messages.
+> even someone who doesn't have that many inboxed messages they havent read, receiving notifications in my actual gmail about potential roles is how i often use handshake ...
 
 **I proposed a solution with a clear purpose.**
 
-> I am thinking that on each job posting, there should be a small challenge. Let's call it the "Secret Handshake", the inspiration is derived from asymmetric/symmetric cryptography where only people who have the "Secret" can access whatever it is ...
+> Let's call it the "Secret Handshake", the inspiration is derived from asymmetric/symmetric cryptography where only people who have the "Secret" can access whatever it is ...
 
 > the main purpose of this feature is to incentivize more students to leverage the inboxes by offering a boost in priority for specific roles.
 
-**I questioned my own ideas.** I thought about running the game as a chat with the recruiter, then saw the problem with it:
-
-> the caveat with this is it feels like you are just answering more questions that are part of the application, so maybe not this exactly
-
-**I threw out AI output that didn't work.** Claude's first sketch had the company open with an obvious answer that you had to beat. That gave away a hint, so I cut it:
+**I threw out AI output that didn't work.** Claude's first sketch had the company open with an obvious answer to beat, which gave away a hint.
 
 > do not give a hint ... make it a simple answer to the question, scored based on level of expertise
 
-**I asked for criticism, then changed the feature.** The challenge began as a priority boost. After this review, I made it optional and hid the score from students.
+**I asked for criticism, then changed the feature.** I made it optional, hid the score, and replaced the priority boost with a faster process for everyone.
 
 > assume your role is a student on handshake, how would you perceive this feature. give me an unbiased truthful opinion about these features
 
-> It is not a definitive screen for applicants but now it is an optional feature that can only help and is meant to be fun, like when a job description asks a curveball question.
-
-**I corrected the reasoning, too.** A priority boost for some students means a longer wait for others, so I changed the goal to a faster process:
-
 > it helps the screening process so students hear back faster and not necessarily gives them a "priority" over other students
 
-My rules when working with an agent:
-
-- The idea and the reasons for it come from me.
-- It lays out options, and I choose before anything gets built.
-- Its code needs tests for the rules that matter, like the single attempt.
+**My rules for the agent:** the idea and reasons come from me, it lays out options and I choose before anything gets built, and its code needs tests for the rules that matter.
 
 ## One choice in the code
 
-**The student's side sends only what they typed, never a level or a score.** If the browser sent the result, anyone could edit that request and give themselves a perfect handshake, which would be an unfair advantage in hiring.
+**The student's side sends only what they typed, never a score.** If the browser sent the result, anyone could edit it and fake a perfect handshake, which would be an unfair advantage in hiring. Instead, `src/server.ts` stands in for the server and decides the level itself. It ignores forged scores, late answers and repeats.
 
-- `src/server.ts` stands in for the server. It takes the question number and the typed answer, and decides the level itself. A request has no field for a score, and a forged one is ignored.
-- It also checks the deadline and the question order, so late, repeated or skipped-ahead answers don't count.
-- Saved progress is scored again from the answers when the page loads, so editing a saved level does nothing.
+A game that affects hiring also invites two other attacks:
 
-### Two attacks this feature would invite
+- **Cross-site scripting (XSS), or running code inside the game.** Blocked here: answers allow only letters, numbers and simple punctuation, React shows them as plain text, saved progress is checked on load, and a Content Security Policy stops inline scripts.
+- **Cross-site request forgery (CSRF), or sabotaging someone else's score.** Another site could make a signed-in student's browser submit a bad answer. The prototype has no accounts, so this belongs on Handshake's servers: CSRF tokens, `SameSite` cookies, and a check that the student owns that application.
 
-A game that affects hiring gives people a reason to attack it, so I treated these as part of the feature.
-
-**Cross-site scripting (XSS): running code inside the game.** A typed answer is shown to the student and later to a recruiter. If it could carry code, someone could run a script on the page where the game is supposed to be. The prototype blocks this in layers:
-
-- Answers allow only letters, numbers and simple punctuation. `<img src=x onerror=alert(1)>` gets a clear message and is never scored or saved.
-- React shows every answer as plain text, and the code never inserts raw HTML.
-- Saved progress is checked on load (`src/storage.ts`). Unknown values are dropped, and a damaged save starts fresh instead of crashing.
-- A Content Security Policy in the built page tells the browser to refuse inline scripts and block requests to other sites.
-
-**Cross-site request forgery (CSRF): sabotaging someone else's score.** Another site could make a signed-in student's browser submit a bad answer and use up their one chance. The prototype has no accounts or requests to forge, so this can't be fixed here. On Handshake's servers, I would:
-
-- Require a CSRF token with every answer, and check that the request came from Handshake's own site.
-- Use `SameSite` cookies, so most requests started by other sites arrive signed out.
-- Check that the signed-in student owns that application and hasn't already answered.
-- Stop other sites from putting the game in a hidden frame (`frame-ancestors`).
-
-**What this doesn't cover yet:** the prototype has no real backend, so its checks run in the browser, where someone determined could still get around them. Before going live, scoring, the clock, the single attempt and the example answers would all have to move to Handshake's servers.
+**What this doesn't cover yet:** with no real backend, these checks run in the browser, where someone determined could get around them. Before going live, scoring, the clock and the single attempt would have to move to Handshake's servers.
 
 ## When things go wrong
 
@@ -119,10 +84,18 @@ To see the errors, tick **Simulate errors** in the prototype label. The first tr
 
 I would create web analytics to collect real data on my features and aggregate those into usable insights on how to improve, specifically:
 
-**Inbox:** The main tracker is to measure the amount of applications students reply to or apply from a message that was matched to them by the AI on their preferences. Ideally, I would also conduct focus group testing where I'd give half of students the matched inbox and keep the current one for the rest then compare the mentioned statistic with a controlled baseline. I'd also watch how often students move a message out of "Unlikely to fit", because that means the AI hid something good.
+**Matched inbox**
 
-**Secret Handshake:** I'd look at how many students choose to play, how many finish, and possibly add a feedback feature that pops up after finishing a handshake to understand whether they say it felt fun or just like more application questions. Then, ideally, cross reference this survey information with how often students hear back and the recruiter side of how it impacts their applicant screening process. 
-Additionally, conduct focus groups for students who decided to skip the handshake and compare with students who completed it. Ideally, the difference in the amount each group hears back should be minor, since if the group who skips hear back less then it isn't really optional, and I'd change or remove it. It should help mainly to speed up the screening process so students can hear back faster. Specifically, we would measure the time from applying to first reply and compare for students who play and students who skip. 
+- **Main measure:** how many students reply to or apply from a message the AI matched to their preferences.
+- **Comparison:** give half of students the matched inbox, keep the current one for the rest, and compare that number between them.
+- **Warning sign:** how often students move a message out of "Unlikely to fit", because that means the AI hid something good.
+
+**Secret Handshake**
+
+- **Interest:** how many students choose to play, and how many finish.
+- **Feedback:** a short survey after finishing, to understand whether it felt fun or just like more application questions.
+- **Speed:** the time from applying to first reply, for students who play and students who skip, and how it impacts the recruiter's screening process.
+- **Fairness:** focus groups with students who played and students who skipped, and how often each group hears back. The difference should be minor. If the group who skips hears back less, it isn't really optional, and I'd change or remove it.
 
 ## Assumptions
 
