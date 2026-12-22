@@ -1,0 +1,180 @@
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { LEVELS, questions } from '../data/handshake'
+import { judge, MAX_CHARS, nameFor, pointsFor, totalScore } from '../lib/judge'
+import type { Action, Application } from '../state'
+import type { Move } from '../types'
+import { Hands } from './Hands'
+
+interface Props {
+  id: string
+  company: string
+  app: Application
+  dispatch: (action: Action) => void
+}
+
+export const MAX_SCORE = questions.length * LEVELS.at(-1)!.points
+
+export function HandshakeGame({ id, company, app, dispatch }: Props) {
+  const { moves, deadline } = app
+
+  if (deadline !== null) {
+    return (
+      <section className="game" aria-label="Secret Handshake">
+        <Progress moves={moves} />
+        <Ask key={moves.length} id={id} app={app} deadline={deadline} dispatch={dispatch} />
+      </section>
+    )
+  }
+
+  const last = moves.at(-1)
+  const done = moves.length === questions.length
+  return (
+    <section className="game" aria-label="Secret Handshake">
+      {last && (
+        <Landed
+          key={moves.length}
+          move={last}
+          moves={moves}
+          button={done ? 'See your handshake' : 'Next question'}
+          company={company}
+          done={done}
+          onNext={() => dispatch(done ? { type: 'finish', id } : { type: 'next-question', id, now: Date.now() })}
+        />
+      )}
+    </section>
+  )
+}
+
+function Progress({ moves }: { moves: Move[] }) {
+  return (
+    <ol className="progress" aria-label={`Question ${Math.min(moves.length + 1, questions.length)} of ${questions.length}`}>
+      {questions.map((q, i) => {
+        const move = moves[i]
+        return (
+          <li key={q.prompt} className={move ? 'filled' : i === moves.length ? 'current' : ''}>
+            {move ? <Hands level={move.level} still /> : i + 1}
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
+function Ask({ id, app, deadline, dispatch }: { id: string; app: Application; deadline: number; dispatch: Props['dispatch'] }) {
+  const index = app.moves.length
+  const question = questions[index]!
+  const [text, setText] = useState('')
+  const [note, setNote] = useState('')
+  const [left, setLeft] = useState(() => Math.max(0, deadline - Date.now()))
+  const input = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    input.current?.focus()
+    const tick = () => {
+      const remaining = Math.max(0, deadline - Date.now())
+      setLeft(remaining)
+      if (remaining === 0) dispatch({ type: 'answer', id, index, move: { answer: '', level: null } })
+    }
+    tick()
+    const timer = setInterval(tick, 200)
+    return () => clearInterval(timer)
+  }, [deadline, dispatch, id, index])
+
+  function submit(event: FormEvent) {
+    event.preventDefault()
+    const verdict = judge(question, text)
+    if (verdict.kind === 'scored') {
+      dispatch({ type: 'answer', id, index, move: { answer: text.trim(), level: verdict.level } })
+      return
+    }
+    if (verdict.kind === 'too-long') setNote('Keep it to one to three words.')
+    if (verdict.kind === 'unknown') setNote(`"${text.trim()}" isn't on the list. Try another.`)
+    input.current?.select()
+  }
+
+  const seconds = Math.ceil(left / 1000)
+  return (
+    <form className="ask" onSubmit={submit}>
+      <h3>{question.prompt}</h3>
+      <div className={`clock${seconds <= 5 ? ' low' : ''}`}>
+        <div className="track"><i style={{ transform: `scaleX(${left / (app.seconds * 1000)})` }} /></div>
+        <span role="timer">{seconds}s</span>
+      </div>
+      <div className="answer">
+        <input
+          ref={input}
+          value={text}
+          onChange={(e) => { setText(e.target.value); setNote('') }}
+          maxLength={MAX_CHARS}
+          aria-label="Your answer"
+          placeholder="One to three words"
+          autoComplete="off"
+          autoCapitalize="none"
+          spellCheck={false}
+        />
+        <button className="dark" type="submit">Enter</button>
+      </div>
+      <p className="note" role="status">{note}</p>
+    </form>
+  )
+}
+
+function Landed(props: { move: Move; moves: Move[]; button: string; company: string; done: boolean; onNext: () => void }) {
+  const { move, moves } = props
+  const [finale, setFinale] = useState(false)
+  const next = useRef<HTMLButtonElement>(null)
+
+  // A short wait, so the Enter that sent the answer can't also skip the move.
+  useEffect(() => {
+    const timer = setTimeout(() => next.current?.focus(), 500)
+    return () => clearTimeout(timer)
+  }, [finale])
+
+  if (finale) {
+    return (
+      <div className="landed finale">
+        <h3>Your handshake with {props.company}</h3>
+        <Playback moves={moves} />
+        <MoveList moves={moves} />
+        <p className="score"><strong>{totalScore(moves)}</strong> of {MAX_SCORE}</p>
+        <button ref={next} className="dark" onClick={props.onNext}>Back to the chat</button>
+      </div>
+    )
+  }
+  return (
+    <>
+      <Progress moves={moves} />
+      <div className="landed" aria-live="polite">
+        <Hands level={move.level} />
+        <h3>{nameFor(move.level)}</h3>
+        <p>{move.level ? <>"{move.answer}" earned {pointsFor(move.level)} points</> : 'Time ran out on this one.'}</p>
+        <button ref={next} className="dark" onClick={() => (props.done ? setFinale(true) : props.onNext())}>{props.button}</button>
+      </div>
+    </>
+  )
+}
+
+/** Plays the moves in order once, then rests on the last one. */
+export function Playback({ moves }: { moves: Move[] }) {
+  const [at, setAt] = useState(0)
+  useEffect(() => {
+    if (at >= moves.length - 1) return
+    const timer = setTimeout(() => setAt(at + 1), 1300)
+    return () => clearTimeout(timer)
+  }, [at, moves.length])
+  return <Hands key={at} level={moves[at]?.level ?? null} />
+}
+
+export function MoveList({ moves }: { moves: Move[] }) {
+  return (
+    <ol className="movelist">
+      {moves.map((m, i) => (
+        <li key={i}>
+          <Hands level={m.level} still />
+          <strong>{nameFor(m.level)}</strong>
+          <span>{m.answer || 'No answer'}</span>
+        </li>
+      ))}
+    </ol>
+  )
+}
