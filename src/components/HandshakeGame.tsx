@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { LEVELS, questions } from '../data/handshake'
 import { judge, MAX_CHARS, nameFor, pointsFor, totalScore } from '../lib/judge'
 import type { Action, Application } from '../state'
@@ -80,21 +80,23 @@ function Ask({ id, app, deadline, dispatch }: { id: string; app: Application; de
     return () => clearInterval(timer)
   }, [deadline, dispatch, id, index])
 
-  function submit(event: FormEvent) {
-    event.preventDefault()
+  function submit() {
     const verdict = judge(question, text)
     if (verdict.kind === 'scored') {
       dispatch({ type: 'answer', id, index, move: { answer: text.trim(), level: verdict.level } })
       return
     }
+    if (verdict.kind === 'empty') setNote('Type an answer first.')
     if (verdict.kind === 'too-long') setNote('Keep it to one to three words.')
     if (verdict.kind === 'unknown') setNote(`"${text.trim()}" isn't on the list. Try another.`)
+    input.current?.focus()
     input.current?.select()
   }
 
   const seconds = Math.ceil(left / 1000)
   return (
-    <form className="ask" onSubmit={submit}>
+    // Not a <form>: sandboxed previews block form submission, which silently killed the button.
+    <div className="ask">
       <h3>{question.prompt}</h3>
       <div className={`clock${seconds <= 5 ? ' low' : ''}`}>
         <div className="track"><i style={{ transform: `scaleX(${left / (app.seconds * 1000)})` }} /></div>
@@ -105,6 +107,9 @@ function Ask({ id, app, deadline, dispatch }: { id: string; app: Application; de
           ref={input}
           value={text}
           onChange={(e) => { setText(e.target.value); setNote('') }}
+          onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) submit() }}
+          enterKeyHint="done"
+          aria-invalid={note !== ''}
           maxLength={MAX_CHARS}
           aria-label="Your answer"
           placeholder="One to three words"
@@ -112,10 +117,10 @@ function Ask({ id, app, deadline, dispatch }: { id: string; app: Application; de
           autoCapitalize="none"
           spellCheck={false}
         />
-        <button className="dark" type="submit">Enter</button>
+        <button className="dark" type="button" onClick={submit}>Enter</button>
       </div>
       <p className="note" role="status">{note}</p>
-    </form>
+    </div>
   )
 }
 

@@ -167,7 +167,8 @@ main { min-height: 0; }
 .answer input { flex: 1; min-width: 0; height: 52px; font-size: 19px; padding: 0 16px; border-radius: 10px; border: 1.5px solid var(--ink); background: #fff; }
 .answer input::placeholder { color: rgb(18 18 18 / 0.55); }
 .answer .dark { height: 52px; padding: 0 22px; border-radius: 10px; }
-.note { min-height: 22px; margin-top: 10px; font-size: 14.5px; }
+.answer [aria-invalid='true'] { border-color: var(--red); }
+.note { min-height: 22px; margin-top: 10px; font-size: 15px; font-weight: 550; color: var(--red); }
 .landed { margin: auto; display: grid; justify-items: center; gap: 6px; text-align: center; padding: 12px 0 32px; width: 100%; }
 .landed > .hands { width: min(440px, 100%); }
 /* Level arms reach in from the edges of the pane. */
