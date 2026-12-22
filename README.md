@@ -111,9 +111,11 @@ To see the errors, tick **Simulate errors** in the prototype label. The first tr
 
 ## How I'd tell if it works better for students
 
-**Inbox:** I'd give half of students the matched inbox and keep the current one for the rest. The main tracker is to measure the amount of applications students reply to or apply from a message that that was matched to them by the AI on their preferences. I'd also watch how often students move a message out of "Unlikely to fit", because that means the AI hid something good.
+I would create web analytics to collect real data on my features and aggregate those into usable insights on how to improve, specifically:
 
-**Secret Handshake:** I'd look at how many students choose to play, how many finish, and whether they say it felt fun or like more application questions. Students who skip should hear back as often as similar students who weren't offered it. If they hear back less, it isn't really optional, and I'd change or remove it.
+**Inbox:** The main tracker is to measure the amount of applications students reply to or apply from a message that that was matched to them by the AI on their preferences. Ideally, I would also contuct focus group testing where I'd give half of students the matched inbox and keep the current one for the rest then compare the mentioned statistic with a controlled baseline. I'd also watch how often students move a message out of "Unlikely to fit", because that means the AI hid something good.
+
+**Secret Handshake:** I'd look at how many students choose to play, how many finish, and possibly add a feedback feature that pops up after finishing a handshake to understand whether they say it felt fun or just like more application questions. Then, ideally, cross reference this survey information with how often students hear back and the recruiter side of how it impacts their applicant screeening process. Additionally, conduct focus groups for students who decided to skip the handshake and compare with students who completed it. Ideally, the difference should be minor, and it should help mainly to speed up the screening process so students are less anxious. If they hear back less, it isn't really optional, and I'd change or remove it.
 
 ## Assumptions
 
